@@ -9,7 +9,7 @@ interface RutesItinerarisContent {
   home: {
     hero: PrimaryPageHeroContent;
     intro: TextBlock;
-    // TODO: link a route i link a activity
+    guide: TextBlock & { cta: PrimaryPageNavItem };
     currentRoute: {
       title: string;
       description: string;
@@ -24,21 +24,20 @@ interface RutesItinerarisContent {
       title: string;
       description: string;
     };
-    // TODO: sortides amb l'esperit section links to agenda activity
   };
 }
 
-const rutesItinerarisCTAs: PrimaryPageNavItem[] = [
-  { label: "Pelegrinatge d'enguany", href: '/rutes-itineraris#current-route' },
-  {
-    label: "Sortides amb l'Esperit",
-    href: '/rutes-itineraris#sortides-esperit',
-  },
-  { label: 'Pelegrinatges espirituals', href: '/rutes-itineraris#routes' },
-];
+const annualPilgrimage: PrimaryPageNavItem = {
+  label: "Pelegrinatge d'enguany",
+  href: '/rutes-itineraris#current-route',
+};
+const spiritOutings: PrimaryPageNavItem = {
+  label: "Sortides amb l'Esperit",
+  href: '/rutes-itineraris#sortides-esperit',
+};
 
 export const rutesItinerarisContent: RutesItinerarisContent = {
-  nav: rutesItinerarisCTAs,
+  nav: [annualPilgrimage, spiritOutings, { label: 'Altres pelegrinatges', href: '/rutes-itineraris#routes' }],
 
   home: {
     hero: {
@@ -47,7 +46,11 @@ export const rutesItinerarisContent: RutesItinerarisContent = {
       subtitle: 'Camina amb el cor',
       description:
         'Espais on la bellesa natural esdevé lloc de silenci, pregària i trobada interior, i on el paisatge ajuda a obrir la mirada i a escoltar amb més profunditat la grandesa de la creació.',
-      ctas: rutesItinerarisCTAs,
+      ctas: [
+        { label: 'Totes les rutes', href: '/rutes-itineraris/rutes' },
+        annualPilgrimage,
+        spiritOutings,
+      ],
       img: {
         src: '/hero-muntanya-nuria.webp',
         alt: 'Muntanyes de la vall de Núria',
@@ -60,6 +63,15 @@ export const rutesItinerarisContent: RutesItinerarisContent = {
       body: 'Corriols amagats, senders antics, camins rurals i vies de pelegrinatge que connecten pobles, ermites, santuaris i monestirs, testimonis vius d’una espiritualitat en mig de muntanyes, colls, valls i camps, que arrelada al territori explica la manera com les comunitats han habitat el país, han treballat la terra i han expressat la seva fe.',
     },
 
+    guide: {
+      title: 'Guia al pelegrinatge espiritual',
+      body: 'Prepara el Camí de Llum cap a Núria, pel teu compte o en comunitat. La guia recull el sentit dels signes del pelegrinatge, pregàries per a cada etapa i orientacions per viure l’arribada al santuari.',
+      cta: {
+        label: 'Llegir la guia (PDF)',
+        href: '/documents/guia-pelegrinatge-espiritual.pdf',
+      },
+    },
+
     currentRoute: {
       title: "Pelegrinatge d'enguany",
       description:
@@ -70,20 +82,18 @@ export const rutesItinerarisContent: RutesItinerarisContent = {
       },
     },
 
-    // TODO: Sortides esperit
     sortidesEsperit: {
       title: "Sortides amb l'Esperit",
       description:
         "Si sents la crida, et convidem a compartir plegats les sortides d'un dia que organitzem alguns caps de setmana. Caminem a la llum de l'Evangeli, convertint el sender en un espai de pregària, silenci i paraula compartida.",
       sortidesEsperitCTA: {
-        // label: 'Veure actitvat' // activitat concreta
-        label: 'Veure activitats', // agenda amb filtre sortides-esperit
-        href: '/rutes-itineraris', // /agenda?tag=sortides-esperit
+        label: 'Altres Sortides',
+        href: '/agenda/activitats?period=upcoming&type=sortida',
       },
     },
 
     routes: {
-      title: 'Pelegrinatges espirituals',
+      title: 'Altres pelegrinatges',
       description:
         "Itineraris en diverses etapes per arribar a Núria, d'una manera diferent: pregària i silenci, paisatge i territori, memòria i identitat, des de diferents punts del país.",
     },

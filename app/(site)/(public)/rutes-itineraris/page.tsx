@@ -1,16 +1,18 @@
 import { TypoH2Var, TypoPVar } from '@/components/ui/typo/typoComponents';
 
 import { ActivityCard } from '../agenda/components/ActivityCard';
-import { ArrowRightIcon } from 'lucide-react';
+import { ArrowRightIcon, ExternalLinkIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import PageContainer from '@/components/ui/page-container';
 import PrimaryPageHero from '../components/PrimaryPageHero';
+import AnnualRouteCards from './components/AnnualRouteCards';
 import RouteCard from './components/RouteCard';
+import { routesHref } from './components/routeBrowserModel';
 import { toRouteCardData } from './components/routeCardModel';
 import { getAllRoutes } from '@/domain/route/route.service';
-import { getCurrentRoute } from '@/domain/currentRoute/currentRoute.service';
+import { getCurrentRoutes } from '@/domain/currentRoute/currentRoute.service';
 import { getAgendaNow, getCurrentSpiritActivity } from '@/domain/activity/activity.service';
 import { rutesItinerarisContent } from '@/content/rutes-itineraris/rutesItinerarisPage';
 
@@ -20,6 +22,7 @@ const RutesItinerarisPage = async () => {
     home: {
       hero,
       intro,
+      guide,
       currentRoute: currentRouteSection,
       sortidesEsperit,
       routes: routesSection,
@@ -27,19 +30,11 @@ const RutesItinerarisPage = async () => {
   } = rutesItinerarisContent;
 
   const now = getAgendaNow();
-  const [routes, currentRoute, spiritActivity] = await Promise.all([
-    getAllRoutes(), getCurrentRoute(), getCurrentSpiritActivity(),
+  const [routes, currentRoutes, spiritActivity] = await Promise.all([
+    getAllRoutes(), getCurrentRoutes(), getCurrentSpiritActivity(),
   ]);
-  const spiritActivityHref = spiritActivity
-    ? `/agenda/activity/${spiritActivity.slug}`
-    : '/contacta';
-  const filteredRoutes = (
-    currentRoute
-      ? routes.filter((route) => route.id !== currentRoute?.id)
-      : routes
-  )
-    // TODO: adaptar solicitud a sanity de getFeaturedRoutes (les 6 rutes preferides) enlloc de demanar totes les rutes getAllRoutes i fer slice de 6
-    .slice(0, 6);
+  const annualSlugs = new Set(currentRoutes.map(({ slug }) => slug));
+  const otherRoutes = routes.filter(({ slug }) => !annualSlugs.has(slug)).slice(0, 6);
 
   return (
     <>
@@ -58,15 +53,36 @@ const RutesItinerarisPage = async () => {
         <TypoPVar className="mx-auto text-lg">{intro.body}</TypoPVar>
       </PageContainer>
 
-      <div className="bg-secondary/20">
+      <section id="guia-pelegrinatge" aria-labelledby="guide-title" className="scroll-m-20 bg-secondary/20">
+        <PageContainer className="flex flex-col items-start gap-6 py-16 md:flex-row md:items-center md:justify-between md:gap-12 md:py-24">
+          <div className="max-w-3xl">
+            <TypoH2Var id="guide-title" className="mb-4 text-balance">{guide.title}</TypoH2Var>
+            <p className="text-lg text-muted-foreground">{guide.body}</p>
+          </div>
+          <Button asChild size="lg" className="shrink-0">
+            <a
+              href={guide.cta.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${guide.cta.label}, s’obre en una pestanya nova`}
+            >
+              {guide.cta.label}
+              <ExternalLinkIcon aria-hidden="true" data-icon="inline-end" />
+            </a>
+          </Button>
+        </PageContainer>
+      </section>
+
+      <div className="bg-background">
         <PageContainer className="py-16 md:py-24 grid grid-cols-1 lg:grid-cols-2 gap-12 md:gap-24">
-          {currentRoute && (
+          {currentRoutes.length > 0 && (
             <section
               id="current-route"
-              className="scroll-m-20"
+              aria-labelledby="current-route-title"
+              className="min-w-0 scroll-m-20 self-start"
             >
-              <div className="flex justify-between">
-                <TypoH2Var className="mb-2">
+              <div className="flex justify-between gap-3">
+                <TypoH2Var id="current-route-title" className="mb-2">
                   {currentRouteSection.title}
                 </TypoH2Var>
 
@@ -87,10 +103,7 @@ const RutesItinerarisPage = async () => {
               <p className="py-4 max-w-3xl text-muted-foreground">
                 {currentRouteSection.description}
               </p>
-              <RouteCard
-                key={`current-route ${currentRoute.id}`}
-                route={toRouteCardData(currentRoute)}
-              />
+              <AnnualRouteCards routes={currentRoutes.map(toRouteCardData)} />
 
               {/* PHONE BUTTON */}
               <Button
@@ -112,7 +125,7 @@ const RutesItinerarisPage = async () => {
             id="sortides-esperit"
             className="scroll-m-20"
           >
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-3">
               <TypoH2Var className="mb-2">{sortidesEsperit.title}</TypoH2Var>
               {/* PC BUTTON */}
               <Button
@@ -120,9 +133,9 @@ const RutesItinerarisPage = async () => {
                 variant={'outline'}
                 className="hidden sm:flex"
               >
-                <Link href={spiritActivityHref}>
-                  Més informació
-                  <ArrowRightIcon />
+                <Link href={sortidesEsperit.sortidesEsperitCTA.href}>
+                  {sortidesEsperit.sortidesEsperitCTA.label}
+                  <ArrowRightIcon aria-hidden="true" data-icon="inline-end" />
                 </Link>
               </Button>
             </div>
@@ -135,7 +148,7 @@ const RutesItinerarisPage = async () => {
               <ActivityCard
                 activity={spiritActivity}
                 now={now}
-                href={spiritActivityHref}
+                href={`/agenda/activity/${spiritActivity.slug}`}
               />
             )}
 
@@ -145,14 +158,14 @@ const RutesItinerarisPage = async () => {
               variant={'outline'}
               className="flex sm:hidden mt-4"
             >
-              <Link href={spiritActivityHref}>
-                Més informació
-                <ArrowRightIcon />
+              <Link href={sortidesEsperit.sortidesEsperitCTA.href}>
+                {sortidesEsperit.sortidesEsperitCTA.label}
+                <ArrowRightIcon aria-hidden="true" data-icon="inline-end" />
               </Link>
             </Button>
           </section>
 
-          {filteredRoutes.length ? (
+          {routes.length > 0 || currentRoutes.length > 0 ? (
             <section
               id="routes"
               className="scroll-m-20 lg:col-span-2"
@@ -161,27 +174,21 @@ const RutesItinerarisPage = async () => {
               <p className="py-4 max-w-3xl text-muted-foreground">
                 {routesSection.description}
               </p>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {filteredRoutes.map((route) => (
-                  <RouteCard
-                    key={route.id}
-                    route={toRouteCardData(route)}
-                  />
-                ))}
-              </div>
-
-              {filteredRoutes.length > 6 && (
-                <Button
-                  asChild
-                  variant={'default'}
-                  className="flex sm:w-2xs sm:mx-auto mt-10"
-                >
-                  <Link href={'/rutes-itineraris/routes'}>
-                    Veure totes
-                    <ArrowRightIcon />
+              {otherRoutes.length > 0 ? (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                  {otherRoutes.map((route) => <RouteCard key={route.slug} route={toRouteCardData(route)} />)}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">Ara mateix no hi ha altres pelegrinatges.</p>
+              )}
+              <div className="mt-8 flex justify-center">
+                <Button asChild size="lg" className="h-auto min-h-10 whitespace-normal text-center">
+                  <Link href={routesHref}>
+                    Veure totes les rutes
+                    <ArrowRightIcon aria-hidden="true" data-icon="inline-end" />
                   </Link>
                 </Button>
-              )}
+              </div>
             </section>
           ) : null}
         </PageContainer>

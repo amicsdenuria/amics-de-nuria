@@ -20,6 +20,3 @@ export const getCurrentRoutes = async () => {
     return route ? [route] : [];
   });
 };
-
-// The landing page uses the first route until it can render the full selection.
-export const getCurrentRoute = async () => (await getCurrentRoutes())[0] ?? null;
