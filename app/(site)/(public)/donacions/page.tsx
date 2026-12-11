@@ -7,7 +7,7 @@ import { site } from '@/config/site.config';
 import PrimaryPageHero from '../components/PrimaryPageHero';
 
 const donationUrl =
-  'https://www.donoamiiglesia.es/es/donar.html/efa72686-34df-f111-84e8-e4fb1ef8c6ae';
+  'https://www.donoamiiglesia.es/ca/donar.html/efa72686-34df-f111-84e8-e4fb1ef8c6ae';
 
 export const metadata: Metadata = {
   title: `Donacions | ${site.name.long}`,
@@ -67,7 +67,7 @@ export default function DonationsPage() {
               <div className="flex flex-col gap-1.5">
                 <h3 className="text-lg font-medium text-foreground">Completa el donatiu</h3>
                 <p className="leading-relaxed text-muted-foreground">
-                  Indica si dones com a particular o entitat, prem «Realizar Donación»,
+                  Indica si dones com a particular o entitat, prem «Realitzar el meu donatiu»,
                   omple les dades i completa el pagament.
                 </p>
                 <p className="leading-relaxed text-muted-foreground">
