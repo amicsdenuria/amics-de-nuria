@@ -15,13 +15,13 @@ import {
   TrendingUpIcon,
 } from 'lucide-react';
 import { formatDistance, formatDuration } from '@/lib/routesLib';
+import { useId, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DomainStage } from '@/domain/stage/stage.types';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import { useState } from 'react';
 
 interface StageTimelineProps {
   stages: DomainStage[];
@@ -33,12 +33,30 @@ interface StageTimelineItemProps {
   isLast: boolean;
 }
 
+const heightStats = [
+  { field: 'initialHeight', label: 'Altura inicial', Icon: MountainIcon },
+  { field: 'finalHeight', label: 'Altura final', Icon: MountainIcon },
+  {
+    field: 'minHeight',
+    label: 'Punt més baix',
+    Icon: ArrowDownToLineIcon,
+    iconClassName: 'text-blue-600',
+  },
+  {
+    field: 'maxHeight',
+    label: 'Punt més alt',
+    Icon: ArrowUpToLineIcon,
+    iconClassName: 'text-amber-600',
+  },
+] as const;
+
 const StageTimelineItem = ({
   stage,
   index,
   isLast,
 }: StageTimelineItemProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const detailsId = useId();
 
   return (
     <div className="relative">
@@ -59,6 +77,9 @@ const StageTimelineItem = ({
       {/* Content */}
       <div className="ml-12 pb-8">
         <button
+          type="button"
+          aria-expanded={isOpen}
+          aria-controls={detailsId}
           onClick={() => setIsOpen(!isOpen)}
           className="w-full text-left group"
         >
@@ -114,79 +135,89 @@ const StageTimelineItem = ({
 
         {/* Expanded content */}
         <div
+          id={detailsId}
+          inert={!isOpen}
           className={cn(
-            'overflow-hidden transition-all duration-300',
-            isOpen ? 'max-h-[600px] opacity-100' : 'max-h-0 opacity-0',
+            'grid transition-[grid-template-rows,opacity] duration-300 motion-reduce:transition-none',
+            isOpen
+              ? 'grid-rows-[1fr] opacity-100'
+              : 'grid-rows-[0fr] opacity-0',
           )}
         >
-          <div className="mt-3 p-4 rounded-lg border bg-muted/30 space-y-4">
-            {/* Technical details grid */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <div className="p-3 rounded-md bg-card">
-                <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                  <MountainIcon className="h-3.5 w-3.5" />
-                  Altura inicial
-                </div>
-                <span className="font-semibold">
-                  {stage.technicalDetails.initialHeight}m
-                </span>
-              </div>
-              <div className="p-3 rounded-md bg-card">
-                <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                  <MountainIcon className="h-3.5 w-3.5" />
-                  Altura final
-                </div>
-                <span className="font-semibold">
-                  {stage.technicalDetails.finalHeight}m
-                </span>
-              </div>
-              <div className="p-3 rounded-md bg-card">
-                <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                  <ArrowDownToLineIcon className="h-3.5 w-3.5 text-blue-600" />
-                  Punt més baix
-                </div>
-                <span className="font-semibold">
-                  {stage.technicalDetails.minHeight}m
-                </span>
-              </div>
-              <div className="p-3 rounded-md bg-card">
-                <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                  <ArrowUpToLineIcon className="h-3.5 w-3.5 text-amber-600" />
-                  Punt més alt
-                </div>
-                <span className="font-semibold">
-                  {stage.technicalDetails.maxHeight}m
-                </span>
-              </div>
-            </div>
-
-            {/* Trail locations preview */}
-            <div>
-              <h4 className="text-sm font-medium mb-2 flex items-center gap-2">
-                <MapPinIcon className="h-4 w-4" />
-                Punts del recorregut
-              </h4>
-              <p className="text-sm text-muted-foreground line-clamp-2">
-                {stage.trailLocations.slice(0, 5).join(' → ')}
-                {stage.trailLocations.length > 5 && ' ...'}
-              </p>
-            </div>
-
-            {/* Actions */}
-            <div className="flex gap-2 pt-2">
-              <Button
-                asChild
-                size="sm"
-                variant="default"
-              >
-                <Link
-                  href={`/rutes-itineraris/stage/${stage.id}`}
-                  target="_blank"
+          <div className="min-h-0 overflow-hidden">
+            <div className="mt-3 space-y-4 rounded-lg border bg-muted/30 p-3 sm:p-4">
+              <div className="@container grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+                <h4 className="text-lg font-semibold text-muted-foreground">
+                  Etapa {index + 1}
+                </h4>
+                <Button
+                  asChild
+                  size="sm"
+                  className="h-auto min-h-8 max-w-full justify-self-end py-1.5 text-center text-xs whitespace-normal @3xs:text-sm"
                 >
-                  <ExternalLinkIcon className="h-4 w-4 mr-2" />
-                  Veure etapa completa
-                </Link>
-              </Button>
+                  <Link
+                    href={`/rutes-itineraris/stage/${stage.id}`}
+                    target="_blank"
+                  >
+                    <ExternalLinkIcon
+                      aria-hidden="true"
+                      className="hidden size-4 @3xs:block"
+                    />
+                    Veure etapa completa
+                  </Link>
+                </Button>
+              </div>
+
+              <dl className="grid grid-cols-2 gap-2 md:grid-cols-4">
+                {heightStats.map((stat) => (
+                  <div
+                    key={stat.field}
+                    className="rounded-md bg-card p-2"
+                  >
+                    <dt className="mb-1 flex items-center gap-1 text-xs text-muted-foreground wrap-anywhere">
+                      <stat.Icon
+                        aria-hidden="true"
+                        className={cn(
+                          'size-3.5 shrink-0',
+                          'iconClassName' in stat && stat.iconClassName,
+                        )}
+                      />
+                      {stat.label}
+                    </dt>
+                    <dd className="text-sm font-semibold">
+                      {stage.technicalDetails[stat.field]}m
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div>
+                <h5 className="flex items-center gap-2 text-sm font-medium">
+                  <MapPinIcon
+                    aria-hidden="true"
+                    className="size-4 shrink-0"
+                  />
+                  Punts del recorregut
+                </h5>
+
+                {stage.trailLocations.length > 0 && (
+                  <ol className="mt-3 grid grid-cols-1 list-disc gap-x-8 gap-y-1 pl-5 text-sm text-muted-foreground md:grid-cols-3">
+                    {stage.trailLocations.map((location, index) => (
+                      <li
+                        key={index}
+                        className="list-['→_'] first:list-disc last:list-disc"
+                      >
+                        <span
+                          className="block truncate"
+                          title={location}
+                        >
+                          {location}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
             </div>
           </div>
         </div>
