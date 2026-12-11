@@ -12,10 +12,14 @@
 
 ## Fase 1 · Sanity y herramienta de migración
 
-- [ ] Añadir la lista y el lector compatible basado en el ID fijo. Actualizar el esquema, los tipos generados y la vista previa del documento en Studio.
-- [ ] Implementar la simulación, la aplicación protegida por revisión y las verificaciones posterior y de reintento.
-- [ ] Probar publicación sin borrador, borrador con selección distinta, selección ya migrada, referencias inválidas, discrepancia entre selectores y conflicto de revisión. Ejecutar lint, tipos y build.
-- [ ] Obtener la aceptación manual de la fase 1.
+- [x] Añadir la lista y el lector compatible basado en el ID fijo. Actualizar el esquema, los tipos generados y la vista previa del documento en Studio.
+- [x] Implementar la simulación, la aplicación protegida por revisión y las verificaciones posterior y de reintento.
+- [x] Pasar 13 pruebas de lectura, esquema y migración, incluidos un borrador con selección distinta, un destino inválido, una lista ya migrada, un conflicto de revisión y una respuesta interrumpida.
+- [x] Regenerar los tipos, validar el esquema y ejecutar `pnpm lint:types` y `pnpm build`. `pnpm lint` detectó errores en artefactos locales preexistentes e ignorados por Git. `pnpm lint --ignore-pattern '.sanity/**'` pasó.
+- [x] Simular en ambos datasets con la credencial de lectura. Preview propuso un parche al selector fijo y producción propuso un parche al publicado y otro al borrador. La portada local de preview devolvió HTTP 200 y conservó el enlace esperado.
+- [x] Obtener la aceptación manual de la fase 1. El usuario confirmó en local la continuidad de la portada y del formulario de Studio.
+
+Comprobación manual de fase 1 en `l7cbpkut/preview`: abrir `/rutes-itineraris#current-route` y verificar el enlace a `/rutes-itineraris/route/montserrat-nuria-castellgali-serrat-de-montlleo`. Con una sesión editorial, abrir `/admin` → **Seccions → Destacats → Ruta d’Enguany** y comprobar que el campo **Ruta** conserva la selección actual y **Rutes d’enguany** está en solo lectura.
 
 ## Fase 2 · Experiencia pública
 

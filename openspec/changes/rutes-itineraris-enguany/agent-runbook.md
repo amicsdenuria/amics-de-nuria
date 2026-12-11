@@ -12,9 +12,18 @@ En la fase 0 revisar la coherencia de los documentos, sus enlaces y el diff. Ant
 
 1. Usar un cliente de servidor con proyecto y dataset explícitos, `useCdn: false` y credenciales de lectura para la simulación. Consultar la selección publicada que devuelve el lector heredado con `*[_type == "currentRoute"][0]`. Inventariar las versiones físicas con perspectiva `raw` y verificar la ruta objetivo en las perspectivas que correspondan. Una ruta que solo exista como borrador puede conservarse en el selector borrador si Studio ya la marcó como pendiente de publicación. La selección pública requiere una ruta publicada. [Perspectivas de Sanity](https://www.sanity.io/docs/content-lake/perspectives)
 2. Comparar el ID y el slug de la ruta publicada con el destino del campo antiguo de `currentRoute-3`. En el preview auditado, el lector heredado toma otro documento que apunta a la misma ruta. Si coinciden, usar solo el ID fijo para el nuevo lector y la migración. Si difieren, suspender el despliegue hasta resolver la discrepancia editorial. Mantener el documento adicional fuera de la transacción.
-3. La herramienta futura exige `--project`, `--dataset` y una ruta de salida del plan fuera de Git. La simulación registra la selección pública y el estado original de los documentos afectados, incluidos `_id`, `_rev`, `currentRoute` y `currentRoutes`. Un destino ausente, una lista inválida o una versión pendiente del selector bloquean la aplicación. Una lista existente válida se conserva.
+3. La herramienta `scripts/migrate-current-routes.mjs` exige `--project`, `--dataset` y una ruta absoluta fuera del repositorio. Con `--plan ARCHIVO` crea el plan y la copia privada en un único JSON y requiere `SANITY_VIEWER_API_TOKEN`. Una lista existente válida se conserva. Un destino ausente, una lista inválida o una versión pendiente del selector bloquean la aplicación.
 4. Antes de aplicar, desplegar el lector compatible en todos los despliegues que usen ese dataset. Acordar una pausa breve de edición y publicación del selector. Releer el destino, el inventario y los documentos por ID. Exigir que coincidan con el plan aprobado y guardar la copia privada previa. Usar un token de escritura solo para la aplicación.
 5. Escribir `currentRoutes` con parches protegidos por `ifRevisionId` en una única transacción `sync` por dataset. Los únicos IDs posibles son `currentRoute-3` y su borrador existente. Cada uno toma su propia referencia de origen y su propia revisión. Ante un conflicto, releer y generar otro plan. Ante una respuesta ambigua, releer y comparar con el plan antes de decidir si hay escritura pendiente. [Transacciones y revisiones en Sanity](https://www.sanity.io/docs/content-lake/transactions)
+
+Para repetir la simulación desde PowerShell con la credencial local de lectura:
+
+```powershell
+$routesPlanPath = Join-Path ([System.IO.Path]::GetTempPath()) "adn-current-routes-preview-$([guid]::NewGuid().ToString('N')).json"
+node --env-file=.env.local scripts/migrate-current-routes.mjs --project l7cbpkut --dataset preview --plan $routesPlanPath
+```
+
+Para producción, usar `--dataset production` y un archivo distinto. Durante la fase 3, `--apply ARCHIVO` requiere el plan revisado del destino y la variable `SANITY_MIGRATION_WRITE_TOKEN`. Después del despliegue, generar una simulación nueva por cada destino para recoger las revisiones vigentes.
 
 ## Orden de despliegue y comprobación posterior
 
