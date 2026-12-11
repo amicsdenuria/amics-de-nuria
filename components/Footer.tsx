@@ -166,9 +166,11 @@ const Footer = () => {
               </ul>
             </div>
 
-            {/* <div>
+            <div>
               <h4 className="mb-4 text-sm font-medium uppercase tracking-wider text-foreground">
-                {publicacionsContent.home.hero.title}
+                <Link href="/publicacions" className="underline-offset-4 hover:underline">
+                  {publicacionsContent.home.hero.title}
+                </Link>
               </h4>
               <ul className="space-y-2">
                 {footerNav.publicacionsNav.map((item) => (
@@ -182,7 +184,7 @@ const Footer = () => {
                   </li>
                 ))}
               </ul>
-            </div> */}
+            </div>
           </section>
 
           {/* Contact */}

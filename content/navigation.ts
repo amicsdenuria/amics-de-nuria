@@ -2,7 +2,7 @@ import { PrimaryPageNavItem } from './interfaces/primary-page-interfaces';
 import { agendaContent } from './agenda/agendaPage';
 import { contactaContent } from './contacta/contactaPage';
 import { lligaEspiritualContent } from './lliga-espiritual/lligaEspiritualPage';
-// import { publicacionsContent } from './publicacions/publicacionsPage';
+import { publicacionsContent } from './publicacions/publicacionsPage';
 import { rutesItinerarisContent } from './rutes-itineraris/rutesItinerarisPage';
 import { santuariContent } from './santuari/santuariPage';
 
@@ -39,12 +39,12 @@ export const mainNavigation: NavSection[] = [
     href: '/rutes-itineraris',
     children: rutesItinerarisContent.nav,
   },
-  // {
-  //   id: 'publicacions',
-  //   label: publicacionsContent.home.hero.title,
-  //   href: '/publicacions',
-  //   children: publicacionsContent.nav,
-  // },
+  {
+    id: 'publicacions',
+    label: publicacionsContent.home.hero.title,
+    href: '/publicacions',
+    children: publicacionsContent.nav,
+  },
   {
     id: 'lliga-espiritual',
     label: lligaEspiritualContent.home.hero.title,
