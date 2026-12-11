@@ -10,15 +10,17 @@
 
 ## Buscador y portada
 
+- La cabecera de la portada muestra **Totes les rutes** como acción principal, seguida de **Pelegrinatge d’enguany** y **Sortides amb l’Esperit** con el estilo de contorno. El primer botón abre el catálogo completo y los otros dos llevan a sus secciones.
+
 - El servidor obtiene las rutas y la selección anual. El buscador cliente recibe los datos serializables de las tarjetas, los campos de búsqueda y las comarcas deduplicadas por slug a partir de las etapas. Compartir la representación visual de las tarjetas entre el catálogo y la portada. Las imágenes de Sanity siguen el proveedor y los fallbacks existentes.
 - `/rutes-itineraris/rutes` combina búsqueda sin distinción de mayúsculas y tildes por origen, destino, puntos de paso y comarcas, selección anual y comarca. Mantener el orden del catálogo sin filtro y el orden de Sanity con la selección anual. Replicar la carga en tandas de 12, el contador y el estado vacío de Agenda. `?seleccio=enguany` inicializa el filtro anual. **Neteja els filtres** vuelve a todas las rutas.
-- La portada conserva sus anclas. Después de la introducción va la guía. El bloque anual usa la primera pestaña por defecto. Con más de dos rutas, su tercera pestaña enlaza al catálogo con la selección anual completa. En rutas con el mismo origen y destino, añadir puntos de paso distintivos a las etiquetas. **Altres pelegrinatges** conserva el orden actual, excluye todas las rutas anuales y muestra hasta seis. El CTA general permanece accesible mientras haya rutas en el catálogo.
+- La portada conserva sus anclas. Después de la introducción va la guía. El bloque anual usa **Ruta 1** y **Ruta 2**, con la primera pestaña seleccionada por defecto. Con más de dos rutas, **Més rutes** enlaza al catálogo con la selección anual completa. **Altres pelegrinatges** conserva el orden actual, excluye todas las rutas anuales y muestra hasta seis. El CTA general permanece accesible mientras haya rutas en el catálogo.
 - **Altres Sortides** abre `/agenda/activitats?period=upcoming&type=sortida`. Agenda inicializa ambos filtros y los conserva aunque el resultado esté vacío. La tarjeta sigue enlazando a la ficha de la edición seleccionada. Actualizar la regresión existente de Agenda para cubrir ambos destinos.
 
 ## Guía espiritual
 
 Copiar el PDF original de la solicitud a `public/documents/guia-pelegrinatge-espiritual.pdf` durante la fase 2. El archivo de origen es `Pelegrinatge_espiritual.pdf`. Su SHA-256 es `404461f4a4590eb0f22ca9af5645cf15ffcd75290b669edd2c4bc3e23ad5faf7`.
 
-La sección **Guia al pelegrinatge espiritual** se sitúa justo después de **Camins que uneixen fe, natura i país**. **Llegir la guia (PDF)** abre `/documents/guia-pelegrinatge-espiritual.pdf` en otra pestaña e indica ese comportamiento en su nombre accesible.
+La sección **Guia al pelegrinatge espiritual** ocupa todo el ancho, con fondo alternado entre **Camins que uneixen fe, natura i país** y el bloque de rutas. **Llegir la guia (PDF)** abre `/documents/guia-pelegrinatge-espiritual.pdf` en otra pestaña e indica ese comportamiento en su nombre accesible.
 
 > Prepara el Camí de Llum cap a Núria, pel teu compte o en comunitat. La guia recull el sentit dels signes del pelegrinatge, pregàries per a cada etapa i orientacions per viure l’arribada al santuari.

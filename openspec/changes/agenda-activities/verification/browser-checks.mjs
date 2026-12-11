@@ -246,20 +246,31 @@ try {
     check('Discover Agenda from another page', await agendaHome.count(), 1);
     await agendaHome.click(); await page.waitForURL('**/agenda');
     await go('/rutes-itineraris');
-    const spiritLinks = page.locator('#sortides-esperit a[href^="/agenda/activity/"]');
-    if (scenario === 'spirit' || scenario === 'local') {
-      const slug = scenario === 'spirit' ? 'verify-1' : 'sortides-amb-esperit';
-      check('Routes selected edition card and both CTAs', await spiritLinks.count(), 3);
+    const spirit = page.locator('#sortides-esperit');
+    const spiritLinks = spirit.locator('a[href^="/agenda/activity/"]');
+    const outingLinks = spirit.locator('a[href^="/agenda/activitats?"]');
+    check('Both responsive outings links target the same filters', await outingLinks.evaluateAll((links) =>
+      links.map((link) => link.getAttribute('href'))), Array(2).fill('/agenda/activitats?period=upcoming&type=sortida'));
+    const expectedDetail = {
+      spirit: '/agenda/activity/verify-1',
+      local: '/agenda/activity/sortides-amb-esperit',
+    }[scenario];
+    if (expectedDetail || (scenario === 'live' && await spiritLinks.count() > 0)) {
+      check('Only the current edition card targets the detail', await spiritLinks.count(), 1);
       const cardLink = spiritLinks.filter({ has: page.locator('[data-slot="card"]') });
-      check('Routes actual latest slug', await cardLink.getAttribute('href'), `/agenda/activity/${slug}`);
-      check('Both information CTAs target the detail', await spiritLinks.evaluateAll((links) => new Set(links.map((link) => link.getAttribute('href'))).size), 1);
+      const cardHref = await cardLink.getAttribute('href');
+      if (expectedDetail) check('Routes actual latest slug', cardHref, expectedDetail);
       await cardLink.focus(); await page.keyboard.press('Enter');
-      await page.waitForURL(`**/agenda/activity/${slug}`);
+      await page.waitForURL(`**${cardHref}`);
       check('Routes card opens latest detail', await page.locator('h1').count(), 1);
+      await go('/rutes-itineraris');
     } else {
       check('Missing spirit has no broken detail link', await spiritLinks.count(), 0);
-      check('Missing spirit contact fallback', await page.locator('#sortides-esperit a[href="/contacta"]').count(), 2);
     }
+    await spirit.getByRole('link', { name: 'Altres Sortides' }).click();
+    await page.waitForURL('**/agenda/activitats?period=upcoming&type=sortida');
+    check('Upcoming period is selected', await page.locator('#activity-period').inputValue(), 'upcoming');
+    check('Outings type is selected', await page.locator('#activity-type option:checked').innerText(), 'Sortida');
   }
   check('No render/hydration errors', errors, []);
   console.log(`PASS ${passed} browser assertions (${scenario}${rollout ? ', 2D' : ''}); FAIL 0`);

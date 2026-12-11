@@ -23,11 +23,21 @@ Comprobación manual de fase 1 en `l7cbpkut/preview`: abrir `/rutes-itineraris#c
 
 ## Fase 2 · Experiencia pública
 
-- [ ] Implementar el catálogo y sus filtros, el bloque anual con pestañas y el enlace general de **Altres pelegrinatges**.
-- [ ] Adaptar el CTA de **Sortides amb l’Esperit**, el filtro inicial de Agenda y su prueba de regresión.
-- [ ] Copiar el PDF original, comprobar su SHA-256 y enlazarlo desde **Guia al pelegrinatge espiritual**.
-- [ ] Verificar de cero a tres rutas anuales, seis o más rutas en el catálogo, filtros combinados, navegación con teclado, estados vacíos, tarjeta de Agenda y visor del PDF. Ejecutar lint, tipos y build.
-- [ ] Obtener la aceptación manual de la fase 2.
+- [x] Implementar el catálogo y sus filtros, el bloque anual con pestañas y el enlace general de **Altres pelegrinatges**.
+- [x] Adaptar el CTA de **Sortides amb l’Esperit**, el filtro inicial de Agenda y su prueba de regresión.
+- [x] Copiar el PDF original, comprobar su SHA-256 y enlazarlo desde **Guia al pelegrinatge espiritual**, como sección independiente de fondo alternado.
+- [x] Pasar 18 pruebas de regresión, incluidos cero a tres rutas anuales, seis rutas de portada, el foco por teclado y la carga en tandas. Pasar 26 comprobaciones de navegación de Agenda con el dataset de preview.
+- [x] Verificar en Chrome la guía independiente a 360, 768 y 1280 px, los filtros combinados, el acceso a la selección anual y la entrega del PDF con su SHA-256 original. Pasar lint con la exclusión de los artefactos locales de `.sanity`, tipos y build.
+- [x] Revisar con el usuario las vistas de dos y tres rutas con **Ruta 1**, **Ruta 2** y **Més rutes**. Retirar las vistas temporales y conservar la corrección de altura de la tarjeta anual.
+- [x] Ordenar la cabecera con **Totes les rutes** como botón principal, **Pelegrinatge d'enguany** y **Sortides amb l'Esperit** como botones de contorno.
+- [x] Obtener la aceptación manual de la fase 2. El usuario confirmó las vistas y la cabecera final, y autorizó el commit.
+
+Comprobación manual de fase 2 en `l7cbpkut/preview`.
+
+1. Abrir `/rutes-itineraris` y comprobar el orden de los tres botones de cabecera. **Totes les rutes** abre el catálogo completo y los otros dos saltan a sus secciones. En escritorio, la tarjeta anual debe ajustarse a su contenido.
+2. Revisar la guía entre la introducción y las rutas, y abrir **Llegir la guia (PDF)** en otra pestaña.
+3. Confirmar que **Veure totes les rutes** abre el catálogo completo, que `/rutes-itineraris/rutes?seleccio=enguany` muestra la selección anual y que **Neteja els filtres** vuelve al catálogo completo. Combinar el texto **Núria** con la comarca **El Bages**.
+4. Pulsar **Altres Sortides** y comprobar **Properes i d’avui** y **Sortida** seleccionados. El dataset actual tiene una ruta anual. Los casos con dos y tres rutas se prueban con datos locales.
 
 ## Fase 3 · Despliegue
 
