@@ -1,4 +1,5 @@
-import { defineArrayMember, defineField, defineType } from 'sanity';
+import { defineArrayMember, defineField, defineType, getPublishedId } from 'sanity';
+import { CURRENT_ROUTE_ID } from '../../current-route.constants.mjs';
 
 export const currentRoute = defineType({
   name: 'currentRoute',
@@ -40,13 +41,13 @@ export const currentRoute = defineType({
       title: 'Ruta',
       type: 'reference',
       to: [{ type: 'route' }],
-      validation: (Rule) => Rule.required(),
+      hidden: true,
+      readOnly: true,
     }),
     defineField({
       name: 'currentRoutes',
       title: 'Rutes d’enguany',
       type: 'array',
-      readOnly: true,
       description: 'La primera ruta de la llista es mostra primer al web.',
       of: [
         defineArrayMember({
@@ -56,8 +57,11 @@ export const currentRoute = defineType({
         }),
       ],
       validation: (Rule) =>
-        Rule.min(1).custom((references) => {
-          if (!references) return true;
+        Rule.custom((references, { document }) => {
+          if (!Array.isArray(references) || references.length === 0) {
+            const id = document?._id;
+            return id && getPublishedId(id) === CURRENT_ROUTE_ID ? 'Cal seleccionar com a mínim una ruta.' : true;
+          }
           const ids = references.flatMap((reference) =>
             reference && typeof reference === 'object' && '_ref' in reference ? [reference._ref] : [],
           );

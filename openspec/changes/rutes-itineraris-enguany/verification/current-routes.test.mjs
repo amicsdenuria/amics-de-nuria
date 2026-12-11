@@ -44,9 +44,12 @@ function fixture(selectors = [selector(CURRENT_ROUTE_ID)], extraRoutes = []) {
           throw Object.assign(new Error('Revision conflict'), { statusCode: 409 });
         }
         state.commits.push({ patches, options });
-        for (const { id, setIfMissing } of patches) {
+        for (const { id, setIfMissing, unset = [] } of patches) {
           const document = byId(id);
-          if (!Object.hasOwn(document, 'currentRoutes')) document.currentRoutes = structuredClone(setIfMissing.currentRoutes);
+          if (setIfMissing && !Object.hasOwn(document, 'currentRoutes')) {
+            document.currentRoutes = structuredClone(setIfMissing.currentRoutes);
+          }
+          for (const field of unset) delete document[field];
           document._rev = `applied-${document._rev}`;
         }
         state.afterCommit();
@@ -71,14 +74,33 @@ test('the public query uses the fixed selector, preserves editorial order and re
 });
 
 test('Studio shows the first selected route and the count, with legacy preview support', () => {
-  const { fields, preview } = currentRoute;
-  assert.equal(fields.find(({ name }) => name === 'currentRoutes').readOnly, true);
+  const { preview } = currentRoute;
   assert.equal(preview.select.firstOrigin, 'currentRoutes.0.origin');
   const legacy = { legacyOrigin: 'Montserrat', legacyDestiny: 'Núria', legacyWayPoints: ['Berguedà'] };
   assert.deepEqual(preview.prepare(legacy), { title: 'Montserrat - Núria', subtitle: 'Berguedà' });
   assert.deepEqual(preview.prepare({
     ...legacy, routes: [asArrayItem('route-b'), asArrayItem('route-a')], firstOrigin: 'Ripoll', firstDestiny: 'Núria',
   }), { title: 'Ripoll - Núria', subtitle: '2 rutes seleccionades' });
+});
+
+test('Studio allows list editing and validates the canonical selector and its draft and release versions', () => {
+  const legacy = currentRoute.fields.find(({ name }) => name === 'currentRoute');
+  const list = currentRoute.fields.find(({ name }) => name === 'currentRoutes');
+  assert.equal(legacy.hidden, true);
+  assert.equal(legacy.readOnly, true);
+  assert.notEqual(list.readOnly, true);
+  const validate = list.validation({ custom: (validation) => validation });
+
+  for (const id of [CURRENT_ROUTE_ID, draftId, `versions.release.${CURRENT_ROUTE_ID}`]) {
+    const context = { document: selector(id) };
+    assert.equal(validate(undefined, context), 'Cal seleccionar com a mínim una ruta.');
+    assert.equal(validate([], context), 'Cal seleccionar com a mínim una ruta.');
+    assert.equal(validate([asArrayItem('route-a')], context), true);
+    assert.equal(validate([asArrayItem('route-b'), asArrayItem('route-a')], context), true);
+    assert.equal(validate([asArrayItem('route-a'), { ...ref('route-a'), _key: 'another-key' }], context),
+      'Cada ruta només es pot seleccionar una vegada.');
+  }
+  assert.equal(validate(undefined, { document: selector('000-extra-selector') }), true);
 });
 
 test('a selector without a draft adds one ordered item and leaves the extra selector intact', async () => {
@@ -156,4 +178,36 @@ test('an interrupted response is checked before any retry', async () => {
   state.afterCommit = () => { throw new Error('Connection interrupted'); };
   assert.equal((await applyCurrentRoutes(client, client, plan)).verified, 1);
   assert.equal(state.commits.length, 1);
+});
+
+test('rollback removes only migration-added fields and refuses a later editorial revision', async () => {
+  const published = { ...selector(CURRENT_ROUTE_ID), currentRoutes: [asArrayItem('route-b'), asArrayItem('route-a')] };
+  const draft = selector(draftId, 'route-b');
+  for (const changedAfterReview of [false, true]) {
+    const { client, byId, state } = fixture([published, draft]);
+    const before = await planCurrentRoutes(client);
+    await applyCurrentRoutes(client, client, before);
+    const after = await planCurrentRoutes(client);
+    assert.deepEqual(after.patches, []);
+
+    const rollback = client.transaction();
+    for (const { id } of before.patches) {
+      const { _rev } = after.selectors.find(({ _id }) => _id === id);
+      rollback.patch(id, (patch) => patch.ifRevisionId(_rev).unset(['currentRoutes']));
+    }
+
+    if (changedAfterReview) {
+      byId(draftId)._rev = 'editorial-change-after-migration';
+      await assert.rejects(rollback.commit({ visibility: 'sync' }), { statusCode: 409 });
+      assert.equal(state.commits.length, 1);
+      assert.equal(byId(draftId).currentRoutes[0]._ref, 'route-b');
+    } else {
+      await rollback.commit({ visibility: 'sync' });
+      assert.equal(state.commits.length, 2);
+      assert.equal(Object.hasOwn(byId(draftId), 'currentRoutes'), false);
+      assert.deepEqual(byId(draftId).currentRoute, draft.currentRoute);
+      assert.deepEqual((await planCurrentRoutes(client)).patches.map(({ id }) => id), [draftId]);
+    }
+    assert.deepEqual(byId(CURRENT_ROUTE_ID), published);
+  }
 });

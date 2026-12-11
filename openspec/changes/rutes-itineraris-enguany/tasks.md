@@ -41,6 +41,13 @@ Comprobación manual de fase 2 en `l7cbpkut/preview`.
 
 ## Fase 3 · Despliegue
 
-- [ ] Ensayar la escritura y la reversión con datos aislados. Confirmar la paridad previa en cada destino.
-- [ ] Aplicar en `l7cbpkut/preview`, verificar el despliegue y repetir la simulación. Preparar y aplicar después un plan independiente en `l7cbpkut/production`.
-- [ ] Confirmar paridad de la portada, preservación del borrador y cero parches en un segundo ensayo. Habilitar la edición de la lista en Studio y comprobar su orden, la vista previa y la validación. Obtener la aceptación manual.
+- [x] Ensayar la escritura y la reversión con datos aislados. Las 19 pruebas confirman que la reversión conserva listas preexistentes y se rechaza si cambia la revisión.
+- [x] Integrar localmente la versión compatible `7e12f18` en `preview`. Verificar que `origin/preview` y `origin/main` apuntan a `f45bd25`.
+- [x] Preparar y guardar fuera de Git la simulación de `l7cbpkut/preview`. Propone un parche a `currentRoute-3` y conserva la ficha de Castellgalí y Serrat de Montlleó.
+- [x] Obtener la autorización del despliegue de Preview y de su plan de migración. Publicar `7e12f18` en `origin/preview`.
+- [x] Verificar que Vercel sirve la versión compatible con la ruta esperada, el catálogo y el PDF. Confirmar que el plan recién generado coincide con el aprobado y aplicarlo en `l7cbpkut/preview`.
+- [x] Confirmar la transacción `WcMQqS1INh1jkZwFirCWyR` y guardar el plan posterior de cero parches fuera de Git. Comprobar en Chrome que la portada y el catálogo anual siguen mostrando la ruta por Castellgalí y Serrat de Montlleó.
+- [x] Preparar la activación del campo **Rutes d’enguany** en Studio. El campo antiguo queda oculto y conserva su valor. El selector fijo y sus versiones requieren una lista con rutas distintas.
+- [x] Validar manualmente el formulario local conectado a Preview. El usuario confirmó la lista editable con la ruta actual y el campo **Ruta** oculto.
+- [ ] Integrar y desplegar la activación en `preview`. Comprobar allí el orden y la vista previa antes de reanudar la edición.
+- [ ] Preparar, autorizar y aplicar después un plan independiente de `l7cbpkut/production`. Confirmar paridad de la portada y preservación del borrador antes de habilitar la edición en Producción y obtener la aceptación manual.
