@@ -8,6 +8,7 @@ import { connection } from 'next/server';
 import PageContainer from '@/components/ui/page-container';
 import PrimaryPageHero from '../components/PrimaryPageHero';
 import RouteCard from './components/RouteCard';
+import { toRouteCardData } from './components/routeCardModel';
 import { getAllRoutes } from '@/domain/route/route.service';
 import { getCurrentRoute } from '@/domain/currentRoute/currentRoute.service';
 import { getAgendaNow, getCurrentSpiritActivity } from '@/domain/activity/activity.service';
@@ -88,7 +89,7 @@ const RutesItinerarisPage = async () => {
               </p>
               <RouteCard
                 key={`current-route ${currentRoute.id}`}
-                route={currentRoute}
+                route={toRouteCardData(currentRoute)}
               />
 
               {/* PHONE BUTTON */}
@@ -164,7 +165,7 @@ const RutesItinerarisPage = async () => {
                 {filteredRoutes.map((route) => (
                   <RouteCard
                     key={route.id}
-                    route={route}
+                    route={toRouteCardData(route)}
                   />
                 ))}
               </div>

@@ -7,7 +7,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
-import type { ActivityDisplayStatus } from '@/domain/activity/activity.types';
+import type { ActivityDisplayStatus, ActivityType } from '@/domain/activity/activity.types';
 import { agendaContent } from '@/content/agenda/agendaPage';
 import { ActivityCard } from './ActivityCard';
 import {
@@ -20,11 +20,11 @@ const statusLabels: Record<ActivityDisplayStatus, string> = {
 };
 const batchSize = 12;
 
-export function ActivityBrowser({ items, nowISO, initialPeriod }: {
-  items: ActivityBrowserItem[]; nowISO: string; initialPeriod: ActivityPeriod;
+export function ActivityBrowser({ items, nowISO, initialPeriod, initialType }: {
+  items: ActivityBrowserItem[]; nowISO: string; initialPeriod: ActivityPeriod; initialType?: ActivityType;
 }) {
   const [query, setQuery] = useState('');
-  const [typeId, setTypeId] = useState('');
+  const [typeId, setTypeId] = useState(initialType?.id ?? '');
   const [status, setStatus] = useState('');
   const [period, setPeriod] = useState(initialPeriod);
   const [visibleCount, setVisibleCount] = useState(batchSize);
@@ -35,8 +35,13 @@ export function ActivityBrowser({ items, nowISO, initialPeriod }: {
   const prepared = useMemo(() => items.map((item) => ({
     item, searchText: activitySearchText(item), activity: toActivityCardData(item),
   })), [items]);
-  const types = useMemo(() => Array.from(new Map(items.map((item) => [item.type.id, item.type])).values())
-    .toSorted((first, second) => first.name.localeCompare(second.name, 'ca') || first.id.localeCompare(second.id)), [items]);
+  const types = useMemo(() => {
+    const options = new Map(items.map(({ type }) => [type.id, type]));
+    if (initialType) options.set(initialType.id, initialType);
+    return Array.from(options.values()).sort((first, second) =>
+      first.name.localeCompare(second.name, 'ca') || first.id.localeCompare(second.id),
+    );
+  }, [items, initialType]);
   const normalizedQuery = normalizeActivitySearch(query);
   const results = prepared.filter(({ item, searchText }) =>
     (!normalizedQuery || searchText.includes(normalizedQuery)) &&

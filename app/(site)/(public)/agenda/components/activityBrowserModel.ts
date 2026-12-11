@@ -1,5 +1,6 @@
 import type { ActivityContent, ActivityDisplayStatus, DomainActivity } from '@/domain/activity/activity.types';
 import { getActivityDisplayStatus, selectAgendaActivities } from '@/domain/activity/activity.selectors';
+import { normalizeSearch } from '@/lib/search';
 
 export type ActivityPeriod = 'all' | 'upcoming' | 'archived';
 export type ActivityBrowserItem = Pick<DomainActivity,
@@ -13,6 +14,15 @@ export type ActivityBrowserItem = Pick<DomainActivity,
 
 export function parseActivityPeriod(value: string | string[] | undefined): ActivityPeriod {
   return value === 'upcoming' || value === 'archived' ? value : 'all';
+}
+
+export function getInitialActivityType(
+  value: string | string[] | undefined,
+  items: ActivityBrowserItem[],
+): DomainActivity['type'] | undefined {
+  if (typeof value !== 'string') return undefined;
+  const knownType = items.find(({ type }) => type.slug === value)?.type;
+  return knownType ?? (value === 'sortida' ? { id: 'type:sortida', slug: 'sortida', name: 'Sortida' } : undefined);
 }
 
 export function toActivityBrowserItems(activities: DomainActivity[], now: Date): ActivityBrowserItem[] {
@@ -48,11 +58,10 @@ export function toActivityCardData(item: ActivityBrowserItem): DomainActivity {
   };
 }
 
-export const normalizeActivitySearch = (value: string): string =>
-  value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('ca').trim();
+export { normalizeSearch as normalizeActivitySearch };
 
 export function activitySearchText(item: ActivityBrowserItem): string {
-  return normalizeActivitySearch([
+  return normalizeSearch([
     item.title, item.intro, item.description, item.type.name, item.location.name,
     item.location.city, item.location.isOnline ? 'Online' : '', item.organizer.name,
   ].join(' '));
