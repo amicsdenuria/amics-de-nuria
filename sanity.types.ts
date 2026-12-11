@@ -189,6 +189,13 @@ export type CurrentRoute = {
     _weak?: boolean;
     [internalGroqTypeReferenceTo]?: "route";
   };
+  currentRoutes?: Array<{
+    _ref: string;
+    _type: "reference";
+    _weak?: boolean;
+    _key: string;
+    [internalGroqTypeReferenceTo]?: "route";
+  }>;
 };
 
 export type Poi = {
@@ -771,9 +778,9 @@ export type CurrentSpiritActivityQueryResult = {
 } | null;
 
 // Source: ./sanity/lib/rutes-itineraris/currentRoute/getCurrentRoute.ts
-// Variable: getCurrentRouteQuery
-// Query: *[_type == 'currentRoute'][0]{      currentRoute->{        ...,        "slug": slug.current,        stages[]->{          ...,          "slug": slug.current,          regions[]->{            "slug": slug.current,            name,            img{              asset,              crop,              hotspot,              alt            }          },          pois[]->{            "slug": slug.current,            name,            img{              asset,              crop,              hotspot,              alt            }          },          imgs[]{            asset,            crop,            hotspot,            alt          }        }      }    }.currentRoute
-export type GetCurrentRouteQueryResult = {
+// Variable: getCurrentRoutesQuery
+// Query: *[_type == 'currentRoute' && _id == $singletonId][0]{      "routes": coalesce(currentRoutes, [currentRoute])[]->{        ...,        "slug": slug.current,        stages[]->{          ...,          "slug": slug.current,          regions[]->{            "slug": slug.current,            name,            img{              asset,              crop,              hotspot,              alt            }          },          pois[]->{            "slug": slug.current,            name,            img{              asset,              crop,              hotspot,              alt            }          },          imgs[]{            asset,            crop,            hotspot,            alt          }        }      }    }.routes
+export type GetCurrentRoutesQueryResult = Array<{
   _id: string;
   _type: "route";
   _createdAt: string;
@@ -862,7 +869,96 @@ export type GetCurrentRouteQueryResult = {
     notes?: Array<string>;
   }> | null;
   notes?: Array<string>;
-} | null;
+}> | Array<{
+  _id: string;
+  _type: "route";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  internalCode?: string;
+  origin?: string;
+  destiny?: string;
+  wayPoints?: Array<string>;
+  slug: string | null;
+  description?: Array<string>;
+  mapUrl?: string;
+  stages: Array<{
+    _id: string;
+    _type: "stage";
+    _createdAt: string;
+    _updatedAt: string;
+    _rev: string;
+    internalTags?: Array<{
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      _key: string;
+      [internalGroqTypeReferenceTo]?: "stageInternalTag";
+    }>;
+    origin?: string;
+    destiny?: string;
+    wayPoints?: Array<string>;
+    slug: string | null;
+    description?: string;
+    mapUrl?: string;
+    videoUrl?: string;
+    imgs: Array<{
+      asset: {
+        _ref: string;
+        _type: "reference";
+        _weak?: boolean;
+        [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+      } | null;
+      crop: SanityImageCrop | null;
+      hotspot: SanityImageHotspot | null;
+      alt: string | null;
+    }> | null;
+    trailLocations?: Array<string>;
+    regions: Array<{
+      slug: string | null;
+      name: string | null;
+      img: {
+        asset: {
+          _ref: string;
+          _type: "reference";
+          _weak?: boolean;
+          [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+        };
+        crop: SanityImageCrop | null;
+        hotspot: SanityImageHotspot | null;
+        alt: string | null;
+      } | null;
+    }> | null;
+    pois: Array<{
+      slug: string | null;
+      name: string | null;
+      img: {
+        asset: {
+          _ref: string;
+          _type: "reference";
+          _weak?: boolean;
+          [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+        };
+        crop: SanityImageCrop | null;
+        hotspot: SanityImageHotspot | null;
+        alt: string | null;
+      } | null;
+    }> | null;
+    allocations?: Array<string>;
+    technicalDetails?: {
+      distance?: number;
+      duration?: number;
+      initialHeight?: number;
+      finalHeight?: number;
+      minHeight?: number;
+      maxHeight?: number;
+      cumulativeAscent?: number;
+      cumulativeDescent?: number;
+    };
+    notes?: Array<string>;
+  }> | null;
+  notes?: Array<string>;
+} | null> | null;
 
 // Source: ./sanity/lib/rutes-itineraris/poi/getPoiBySlug.ts
 // Variable: getPoiBySlugQuery
@@ -1472,7 +1568,7 @@ declare module "@sanity/client" {
     "\n  *[_type == \"activity\" && slug.current == $slug] | order(_id asc)[0]{\n    \n  \n  _id, title, intro, description, \"slug\": slug.current, status, isSpiritActivity,\n  type->{_id, name, \"slug\": slug.current},\n  schedule{mode, startDate, endDate, durationMinutes},\n  location{name, address, city, province, isOnline},\n  organizer{name, organizerUrl},\n  participants{minParticipants, maxParticipants},\n  registration{registrationUrl},\n  price{isFree, amount},\n  content{mainImage{asset, crop, hotspot, alt}}\n,\n  requirements{minAge, maxAge, level, requiredMaterials, notes},\n  metadata{cancelledAt, cancellationReason},\n  content{mainImage{asset, crop, hotspot, alt}, images[]{asset, crop, hotspot, alt}}\n,\n    relatedLinks[]{url, text}\n  }\n": ActivityBySlugQueryResult;
     "\n  *[_type == \"featuredActivity\" && _id == $singletonId][0]\n    .featuredActivity->{\n  \n  _id, title, intro, description, \"slug\": slug.current, status, isSpiritActivity,\n  type->{_id, name, \"slug\": slug.current},\n  schedule{mode, startDate, endDate, durationMinutes},\n  location{name, address, city, province, isOnline},\n  organizer{name, organizerUrl},\n  participants{minParticipants, maxParticipants},\n  registration{registrationUrl},\n  price{isFree, amount},\n  content{mainImage{asset, crop, hotspot, alt}}\n,\n  requirements{minAge, maxAge, level, requiredMaterials, notes},\n  metadata{cancelledAt, cancellationReason},\n  content{mainImage{asset, crop, hotspot, alt}, images[]{asset, crop, hotspot, alt}}\n}\n": FeaturedActivityQueryResult;
     "\n  *[_type == \"currentSpiritActivity\" && _id == $singletonId][0]\n    .currentSpiritActivity->{\n  \n  _id, title, intro, description, \"slug\": slug.current, status, isSpiritActivity,\n  type->{_id, name, \"slug\": slug.current},\n  schedule{mode, startDate, endDate, durationMinutes},\n  location{name, address, city, province, isOnline},\n  organizer{name, organizerUrl},\n  participants{minParticipants, maxParticipants},\n  registration{registrationUrl},\n  price{isFree, amount},\n  content{mainImage{asset, crop, hotspot, alt}}\n,\n  requirements{minAge, maxAge, level, requiredMaterials, notes},\n  metadata{cancelledAt, cancellationReason},\n  content{mainImage{asset, crop, hotspot, alt}, images[]{asset, crop, hotspot, alt}}\n}\n": CurrentSpiritActivityQueryResult;
-    "\n    *[_type == 'currentRoute'][0]{\n      currentRoute->{\n        ...,\n        \"slug\": slug.current,\n        stages[]->{\n          ...,\n          \"slug\": slug.current,\n          regions[]->{\n            \"slug\": slug.current,\n            name,\n            img{\n              asset,\n              crop,\n              hotspot,\n              alt\n            }\n          },\n          pois[]->{\n            \"slug\": slug.current,\n            name,\n            img{\n              asset,\n              crop,\n              hotspot,\n              alt\n            }\n          },\n          imgs[]{\n            asset,\n            crop,\n            hotspot,\n            alt\n          }\n        }\n      }\n    }.currentRoute\n  ": GetCurrentRouteQueryResult;
+    "\n    *[_type == 'currentRoute' && _id == $singletonId][0]{\n      \"routes\": coalesce(currentRoutes, [currentRoute])[]->{\n        ...,\n        \"slug\": slug.current,\n        stages[]->{\n          ...,\n          \"slug\": slug.current,\n          regions[]->{\n            \"slug\": slug.current,\n            name,\n            img{\n              asset,\n              crop,\n              hotspot,\n              alt\n            }\n          },\n          pois[]->{\n            \"slug\": slug.current,\n            name,\n            img{\n              asset,\n              crop,\n              hotspot,\n              alt\n            }\n          },\n          imgs[]{\n            asset,\n            crop,\n            hotspot,\n            alt\n          }\n        }\n      }\n    }.routes\n": GetCurrentRoutesQueryResult;
     "\n      *[_type == 'poi' && slug.current == $slug][0]{\n        ...,\n        \"slug\": slug.current,\n        img{\n          asset,\n          crop,\n          hotspot,\n          alt\n        }\n      }\n    ": GetPoiBySlugQueryResult;
     "\n  *[_type == 'region' && slug.current == $slug][0]{\n    name,\n    \"slug\": slug.current,\n    province,\n    img{\n      asset,\n      crop,\n      hotspot,\n      alt\n    },\n    text\n  }\n": GetRegionBySlugQueryResult;
     "\n    *[_type == 'region' && slug.current in $slugs][]{\n      name,\n      \"slug\": slug.current,\n      province,\n      img{\n        asset,\n        crop,\n        hotspot,\n        alt\n      },\n      text\n    }\n    ": GetRegionsBySlugsQueryResult;

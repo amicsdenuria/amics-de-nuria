@@ -3,6 +3,7 @@ import { CalendarIcon, CogIcon, HeartIcon, StarIcon, UsersIcon } from '@sanity/i
 import { FootprintsIcon, MapIcon, MapPinIcon, RouteIcon } from 'lucide-react';
 import { stagesStructure } from './stagesStructure';
 import { AGENDA_SINGLETON_IDS } from '../agenda.constants';
+import { CURRENT_ROUTE_ID } from '../current-route.constants.mjs';
 
 // https://www.sanity.io/docs/structure-builder-cheat-sheet
 export const structure: StructureResolver = (S, ctx) => {
@@ -63,7 +64,7 @@ export const structure: StructureResolver = (S, ctx) => {
 
       S.listItem().title('Destacats').icon(StarIcon).child(
         S.list().title('Destacats').items([
-          singletonItem('currentRoute', "Ruta d'Enguany", 'currentRoute-3').icon(RouteIcon),
+          singletonItem('currentRoute', "Ruta d'Enguany", CURRENT_ROUTE_ID).icon(RouteIcon),
           singletonItem('currentSpiritActivity', 'Sortida amb l’Esperit actual', AGENDA_SINGLETON_IDS.currentSpiritActivity).icon(HeartIcon),
           singletonItem('featuredActivity', 'Activitat destacada', AGENDA_SINGLETON_IDS.featuredActivity).icon(StarIcon),
         ]),
