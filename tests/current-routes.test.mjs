@@ -3,15 +3,15 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { Transaction } from '@sanity/client';
-import { applyCurrentRoutes, planCurrentRoutes } from '../../../../scripts/migrate-current-routes.mjs';
-import { CURRENT_ROUTE_ID } from '../../../../sanity/current-route.constants.mjs';
-import { currentRoute } from '../../../../sanity/schemaTypes/rutes-itineraris/currentRoute.ts';
+import { applyCurrentRoutes, planCurrentRoutes } from '../scripts/migrate-current-routes.mjs';
+import { CURRENT_ROUTE_ID } from '../sanity/current-route.constants.mjs';
+import { currentRoute } from '../sanity/schemaTypes/rutes-itineraris/currentRoute.ts';
 
 const require = createRequire(import.meta.url);
 const { parse, evaluate } = createRequire(require.resolve('sanity'))('groq-js');
 const draftId = `drafts.${CURRENT_ROUTE_ID}`;
 const querySource = await readFile(new URL(
-  '../../../../sanity/lib/rutes-itineraris/currentRoute/getCurrentRoute.ts', import.meta.url,
+  '../sanity/lib/rutes-itineraris/currentRoute/getCurrentRoute.ts', import.meta.url,
 ), 'utf8');
 const publicQuery = querySource.split('defineQuery(`')[1].split('`)')[0];
 
