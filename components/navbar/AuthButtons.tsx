@@ -9,12 +9,12 @@ import { SignInButton, SignOutButton } from '@clerk/nextjs';
 
 import Link from 'next/link';
 import { ResponsiveButton } from '../ui/responsive-button';
-import { User } from '@clerk/nextjs/server';
+import type { User } from '@clerk/nextjs/server';
 import { User2Icon } from 'lucide-react';
 
 interface AuthButtonsProps {
-  user: User | null;
-  isAdmin: boolean | undefined;
+  user: Pick<User, 'firstName'> | null;
+  isAdmin: boolean;
 }
 const AuthButtons = ({ user, isAdmin }: AuthButtonsProps) => {
   return user ? (
@@ -30,9 +30,14 @@ const AuthButtons = ({ user, isAdmin }: AuthButtonsProps) => {
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         {isAdmin && (
-          <Link href={'/admin'}>
-            <DropdownMenuItem>Panell Admin</DropdownMenuItem>
-          </Link>
+          <>
+            <DropdownMenuItem asChild>
+              <Link href="/admin">Panell Admin</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/editor-revista" prefetch={false}>Editor de la revista</Link>
+            </DropdownMenuItem>
+          </>
         )}
         <Link href={'/subscription'}>
           <DropdownMenuItem>Subscripció</DropdownMenuItem>
