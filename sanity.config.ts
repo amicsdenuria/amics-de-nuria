@@ -16,8 +16,9 @@ import { structure } from './sanity/structure/structure';
 import { structureTool } from 'sanity/structure';
 import { visionTool } from '@sanity/vision';
 import { AGENDA_SINGLETON_IDS } from './sanity/agenda.constants';
+import { PUBLICATION_SINGLETON_IDS } from './sanity/publicacions.constants';
 
-export const singletonTypes = ['currentRoute', ...Object.keys(AGENDA_SINGLETON_IDS)];
+export const singletonTypes = ['currentRoute', ...Object.keys(AGENDA_SINGLETON_IDS), ...Object.keys(PUBLICATION_SINGLETON_IDS)];
 export const notEditableTypes = ['subscriber', 'subscription'];
 
 export default defineConfig({

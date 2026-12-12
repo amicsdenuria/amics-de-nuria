@@ -51,6 +51,6 @@ export const dataSource: DataSource = {
     currentSpiritActivity: 'sanity',
   },
   publicacions: {
-    publications: 'local',
+    publications: process.env.PUBLICATIONS_DATA_SOURCE === 'local' ? 'local' : 'sanity',
   },
 };

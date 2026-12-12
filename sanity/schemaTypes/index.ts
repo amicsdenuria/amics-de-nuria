@@ -10,6 +10,8 @@ import { stageInternalTag } from './rutes-itineraris/stageInternalTag';
 import { activityType } from './agenda/activityType';
 import { activity } from './agenda/activity';
 import { featuredActivity, currentSpiritActivity } from './agenda/activitySingletons';
+import { publication } from './publicacions/publication';
+import { featuredPublication } from './publicacions/featuredPublication';
 
 export const schema: { types: SchemaTypeDefinition[] } = {
   types: [
@@ -25,5 +27,7 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     activity,
     featuredActivity,
     currentSpiritActivity,
+    publication,
+    featuredPublication,
   ],
 };

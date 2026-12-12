@@ -57,10 +57,8 @@ export default async function PublicationPage({ params }: PublicationPageProps) 
   const { title, type, intro, description, mainImage, year } = publication;
   const action = getPublicationAction(publication);
   const image = getImageProps(mainImage, {
-    fill: true,
+    intrinsic: true,
     sizes: '(min-width: 1024px) 40vw, 100vw',
-    targetWidth: 1000,
-    targetHeight: 750,
   });
   const details = [
     { label: 'Any', value: year },
@@ -117,9 +115,7 @@ export default async function PublicationPage({ params }: PublicationPageProps) 
           </div>
 
           {image && (
-            <div className="relative aspect-4/3 overflow-hidden rounded-xl border bg-muted">
-              <OptimizedImage {...image} className="object-cover" />
-            </div>
+            <OptimizedImage {...image} className="h-auto max-w-full justify-self-start rounded-xl" />
           )}
         </article>
       </PageContainer>

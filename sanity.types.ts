@@ -13,6 +13,84 @@
  */
 
 // Source: schema.json
+export type FeaturedPublication = {
+  _id: string;
+  _type: "featuredPublication";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  publication?: {
+    _ref: string;
+    _type: "reference";
+    _weak?: boolean;
+    [internalGroqTypeReferenceTo]?: "publication";
+  };
+};
+
+export type Publication = {
+  _id: string;
+  _type: "publication";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: string;
+  slug?: Slug;
+  type?: "magazine" | "bulletin" | "book" | "video" | "music";
+  publishedAt?: string;
+  year?: number;
+  issueNumber?: string;
+  intro?: string;
+  description?: string;
+  mainImage?: {
+    asset: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
+  pdf?: {
+    asset?: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
+    };
+    media?: unknown;
+    _type: "file";
+  };
+  credits?: string;
+  publisher?: string;
+  externalUrl?: string;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
+};
+
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
+};
+
 export type CurrentSpiritActivity = {
   _id: string;
   _type: "currentSpiritActivity";
@@ -133,28 +211,6 @@ export type Activity = {
     cancelledAt?: string;
     cancellationReason?: string;
   };
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
-};
-
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
 };
 
 export type ActivityType = {
@@ -475,7 +531,7 @@ export type Geopoint = {
   alt?: number;
 };
 
-export type AllSanitySchemaTypes = CurrentSpiritActivity | FeaturedActivity | Activity | SanityImageCrop | SanityImageHotspot | Slug | ActivityType | StageInternalTag | CurrentRoute | Poi | Region | Stage | Route | Subscriber | Subscription | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageMetadata | SanityFileAsset | SanityAssetSourceData | SanityImageAsset | Geopoint;
+export type AllSanitySchemaTypes = FeaturedPublication | Publication | SanityImageCrop | SanityImageHotspot | Slug | CurrentSpiritActivity | FeaturedActivity | Activity | ActivityType | StageInternalTag | CurrentRoute | Poi | Region | Stage | Route | Subscriber | Subscription | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageMetadata | SanityFileAsset | SanityAssetSourceData | SanityImageAsset | Geopoint;
 export declare const internalGroqTypeReferenceTo: unique symbol;
 // Source: ./sanity/lib/agenda/queries.ts
 // Variable: activitiesQuery
@@ -774,6 +830,87 @@ export type CurrentSpiritActivityQueryResult = {
   metadata: {
     cancelledAt: string | null;
     cancellationReason: string | null;
+  } | null;
+} | null;
+
+// Source: ./sanity/lib/publicacions/queries.ts
+// Variable: publicationsQuery
+// Query: *[_type == "publication"] | order(_id asc){  title,  "slug": slug.current,  type,  intro,  year,  publishedAt,  issueNumber,  credits,  publisher,  externalUrl,  "pdfUrl": select(pdf.asset->mimeType == "application/pdf" => pdf.asset->url),  mainImage{asset, crop, hotspot, alt}}
+export type PublicationsQueryResult = Array<{
+  title: string | null;
+  slug: string | null;
+  type: "book" | "bulletin" | "magazine" | "music" | "video" | null;
+  intro: string | null;
+  year: number | null;
+  publishedAt: string | null;
+  issueNumber: string | null;
+  credits: string | null;
+  publisher: string | null;
+  externalUrl: string | null;
+  pdfUrl: string | null;
+  mainImage: {
+    asset: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: string | null;
+  } | null;
+}>;
+// Variable: publicationBySlugQuery
+// Query: *[_type == "publication" && slug.current == $slug] | order(_id asc)[0]{      title,  "slug": slug.current,  type,  intro,  year,  publishedAt,  issueNumber,  credits,  publisher,  externalUrl,  "pdfUrl": select(pdf.asset->mimeType == "application/pdf" => pdf.asset->url),  mainImage{asset, crop, hotspot, alt},    description  }
+export type PublicationBySlugQueryResult = {
+  title: string | null;
+  slug: string | null;
+  type: "book" | "bulletin" | "magazine" | "music" | "video" | null;
+  intro: string | null;
+  year: number | null;
+  publishedAt: string | null;
+  issueNumber: string | null;
+  credits: string | null;
+  publisher: string | null;
+  externalUrl: string | null;
+  pdfUrl: string | null;
+  mainImage: {
+    asset: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: string | null;
+  } | null;
+  description: string | null;
+} | null;
+// Variable: featuredPublicationQuery
+// Query: *[_type == "featuredPublication" && _id == $singletonId][0]    .publication->{  title,  "slug": slug.current,  type,  intro,  year,  publishedAt,  issueNumber,  credits,  publisher,  externalUrl,  "pdfUrl": select(pdf.asset->mimeType == "application/pdf" => pdf.asset->url),  mainImage{asset, crop, hotspot, alt}}
+export type FeaturedPublicationQueryResult = {
+  title: string | null;
+  slug: string | null;
+  type: "book" | "bulletin" | "magazine" | "music" | "video" | null;
+  intro: string | null;
+  year: number | null;
+  publishedAt: string | null;
+  issueNumber: string | null;
+  credits: string | null;
+  publisher: string | null;
+  externalUrl: string | null;
+  pdfUrl: string | null;
+  mainImage: {
+    asset: {
+      _ref: string;
+      _type: "reference";
+      _weak?: boolean;
+      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+    };
+    crop: SanityImageCrop | null;
+    hotspot: SanityImageHotspot | null;
+    alt: string | null;
   } | null;
 } | null;
 
@@ -1568,6 +1705,9 @@ declare module "@sanity/client" {
     "\n  *[_type == \"activity\" && slug.current == $slug] | order(_id asc)[0]{\n    \n  \n  _id, title, intro, description, \"slug\": slug.current, status, isSpiritActivity,\n  type->{_id, name, \"slug\": slug.current},\n  schedule{mode, startDate, endDate, durationMinutes},\n  location{name, address, city, province, isOnline},\n  organizer{name, organizerUrl},\n  participants{minParticipants, maxParticipants},\n  registration{registrationUrl},\n  price{isFree, amount},\n  content{mainImage{asset, crop, hotspot, alt}}\n,\n  requirements{minAge, maxAge, level, requiredMaterials, notes},\n  metadata{cancelledAt, cancellationReason},\n  content{mainImage{asset, crop, hotspot, alt}, images[]{asset, crop, hotspot, alt}}\n,\n    relatedLinks[]{url, text}\n  }\n": ActivityBySlugQueryResult;
     "\n  *[_type == \"featuredActivity\" && _id == $singletonId][0]\n    .featuredActivity->{\n  \n  _id, title, intro, description, \"slug\": slug.current, status, isSpiritActivity,\n  type->{_id, name, \"slug\": slug.current},\n  schedule{mode, startDate, endDate, durationMinutes},\n  location{name, address, city, province, isOnline},\n  organizer{name, organizerUrl},\n  participants{minParticipants, maxParticipants},\n  registration{registrationUrl},\n  price{isFree, amount},\n  content{mainImage{asset, crop, hotspot, alt}}\n,\n  requirements{minAge, maxAge, level, requiredMaterials, notes},\n  metadata{cancelledAt, cancellationReason},\n  content{mainImage{asset, crop, hotspot, alt}, images[]{asset, crop, hotspot, alt}}\n}\n": FeaturedActivityQueryResult;
     "\n  *[_type == \"currentSpiritActivity\" && _id == $singletonId][0]\n    .currentSpiritActivity->{\n  \n  _id, title, intro, description, \"slug\": slug.current, status, isSpiritActivity,\n  type->{_id, name, \"slug\": slug.current},\n  schedule{mode, startDate, endDate, durationMinutes},\n  location{name, address, city, province, isOnline},\n  organizer{name, organizerUrl},\n  participants{minParticipants, maxParticipants},\n  registration{registrationUrl},\n  price{isFree, amount},\n  content{mainImage{asset, crop, hotspot, alt}}\n,\n  requirements{minAge, maxAge, level, requiredMaterials, notes},\n  metadata{cancelledAt, cancellationReason},\n  content{mainImage{asset, crop, hotspot, alt}, images[]{asset, crop, hotspot, alt}}\n}\n": CurrentSpiritActivityQueryResult;
+    "\n  *[_type == \"publication\"] | order(_id asc){\n  title,\n  \"slug\": slug.current,\n  type,\n  intro,\n  year,\n  publishedAt,\n  issueNumber,\n  credits,\n  publisher,\n  externalUrl,\n  \"pdfUrl\": select(pdf.asset->mimeType == \"application/pdf\" => pdf.asset->url),\n  mainImage{asset, crop, hotspot, alt}\n}\n": PublicationsQueryResult;
+    "\n  *[_type == \"publication\" && slug.current == $slug] | order(_id asc)[0]{\n    \n  title,\n  \"slug\": slug.current,\n  type,\n  intro,\n  year,\n  publishedAt,\n  issueNumber,\n  credits,\n  publisher,\n  externalUrl,\n  \"pdfUrl\": select(pdf.asset->mimeType == \"application/pdf\" => pdf.asset->url),\n  mainImage{asset, crop, hotspot, alt}\n,\n    description\n  }\n": PublicationBySlugQueryResult;
+    "\n  *[_type == \"featuredPublication\" && _id == $singletonId][0]\n    .publication->{\n  title,\n  \"slug\": slug.current,\n  type,\n  intro,\n  year,\n  publishedAt,\n  issueNumber,\n  credits,\n  publisher,\n  externalUrl,\n  \"pdfUrl\": select(pdf.asset->mimeType == \"application/pdf\" => pdf.asset->url),\n  mainImage{asset, crop, hotspot, alt}\n}\n": FeaturedPublicationQueryResult;
     "\n    *[_type == 'currentRoute' && _id == $singletonId][0]{\n      \"routes\": coalesce(currentRoutes, [currentRoute])[]->{\n        ...,\n        \"slug\": slug.current,\n        stages[]->{\n          ...,\n          \"slug\": slug.current,\n          regions[]->{\n            \"slug\": slug.current,\n            name,\n            img{\n              asset,\n              crop,\n              hotspot,\n              alt\n            }\n          },\n          pois[]->{\n            \"slug\": slug.current,\n            name,\n            img{\n              asset,\n              crop,\n              hotspot,\n              alt\n            }\n          },\n          imgs[]{\n            asset,\n            crop,\n            hotspot,\n            alt\n          }\n        }\n      }\n    }.routes\n": GetCurrentRoutesQueryResult;
     "\n      *[_type == 'poi' && slug.current == $slug][0]{\n        ...,\n        \"slug\": slug.current,\n        img{\n          asset,\n          crop,\n          hotspot,\n          alt\n        }\n      }\n    ": GetPoiBySlugQueryResult;
     "\n  *[_type == 'region' && slug.current == $slug][0]{\n    name,\n    \"slug\": slug.current,\n    province,\n    img{\n      asset,\n      crop,\n      hotspot,\n      alt\n    },\n    text\n  }\n": GetRegionBySlugQueryResult;

@@ -23,6 +23,8 @@ type ImageSizing =
       targetAspectRatio?: number;
     };
 
+type IntrinsicImageSizing = { intrinsic: true; sizes?: string };
+
 const IMAGE_FIT = {
   crop: 'crop',
   clip: 'clip',
@@ -35,7 +37,7 @@ const IMAGE_FIT = {
 
 type ImageFit = (typeof IMAGE_FIT)[keyof typeof IMAGE_FIT];
 
-type GetImagePropsOptions = ImageSizing & {
+type GetImagePropsOptions = (ImageSizing | IntrinsicImageSizing) & {
   fit?: ImageFit;
   className?: string;
 };
@@ -52,6 +54,17 @@ const isValidUrl = (value?: string) => {
   const trimmed = value.trim();
   return trimmed.length > 0;
 };
+
+function getCroppedDimensions(src: string): DomainImage['dimensions'] {
+  const url = new URL(src);
+  const original = /-(\d+)x(\d+)\.[a-z0-9]+$/i.exec(url.pathname)?.slice(1);
+  const crop = url.searchParams.get('rect')?.split(',').slice(2);
+  const [width, height] = (crop ?? original ?? []).map(Number);
+
+  return Number.isInteger(width) && width > 0 && Number.isInteger(height) && height > 0
+    ? { width, height }
+    : undefined;
+}
 
 const getFillTargetSize = (
   options: Extract<ImageSizing, { fill: true }>,
@@ -88,13 +101,18 @@ export const getImageProps = (
   const hasSanityUrl = isValidUrl(sanityAsset?.url);
 
   let src: string | null = null;
+  let dimensions = image.dimensions;
 
   if (hasSanityRef) {
     const baseSource = image.sanity;
 
     if (baseSource) {
       const built = urlFor(baseSource as SanityImageSource);
-      if (options.fill) {
+      if ('intrinsic' in options) {
+        // Let the builder apply the Studio crop without requesting a second aspect ratio.
+        src = built.fit(IMAGE_FIT.max).url();
+        dimensions = getCroppedDimensions(src);
+      } else if (options.fill) {
         const targetSize = getFillTargetSize(options);
         const withTargetSize = targetSize
           ? built.width(targetSize.width).height(targetSize.height)
@@ -129,6 +147,8 @@ export const getImageProps = (
     className: options.className,
     sizes: options.sizes,
   };
+
+  if ('intrinsic' in options) return dimensions ? { ...base, ...dimensions } : null;
 
   return options.fill
     ? { ...base, fill: true }

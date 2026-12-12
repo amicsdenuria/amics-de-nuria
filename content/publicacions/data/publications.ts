@@ -16,7 +16,10 @@ export const localPublications: readonly DomainPublication[] = [
     intro: 'Una edició de mostra de la revista anual de l’associació.',
     description: samplePdfDescription,
     pdf: samplePdf,
-    mainImage: { url: '/hero-muntanya-nuria.webp', alt: 'Paisatge de muntanya de Núria' },
+    mainImage: {
+      url: '/hero-muntanya-nuria.webp', alt: 'Paisatge de muntanya de Núria',
+      dimensions: { width: 1365, height: 768 },
+    },
   },
   {
     title: 'Butlletí de l’arxiu',
@@ -58,7 +61,10 @@ export const localPublications: readonly DomainPublication[] = [
     description: 'L’enllaç apunta a la pàgina d’inici de la plataforma com a destinació de prova.',
     credits: 'Arxiu audiovisual de mostra',
     externalUrl: 'https://www.youtube.com/',
-    mainImage: { url: '/hero-vall-nuria.webp', alt: 'Vista de la vall de Núria' },
+    mainImage: {
+      url: '/hero-vall-nuria.webp', alt: 'Vista de la vall de Núria',
+      dimensions: { width: 1920, height: 1080 },
+    },
   },
   {
     title: 'Cançó de muntanya',

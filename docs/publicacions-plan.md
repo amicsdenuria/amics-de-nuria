@@ -8,7 +8,7 @@ Crear en `/publicacions` la portada de publicaciones de Amics de Núria y en `/p
 
 - [`/publicacions`](../app/(site)/(public)/publicacions/page.tsx) ya tiene cabecera, introducción y bloques provisionales. Aprovechar la estructura de página y actualizar sus textos y accesos en [`publicacionsPage.ts`](../content/publicacions/publicacionsPage.ts).
 - El [menú principal](../content/navigation.ts), la [tarjeta de inicio](../content/home/homePage.ts) y el [bloque del pie](../components/Footer.tsx) dan acceso a la sección durante la revisión con datos locales.
-- [`site.config.ts`](../config/site.config.ts) ya reserva el selector `dataSource.publicacions.publications`. Conectar las fuentes local y Sanity a través de ese punto.
+- [`site.config.ts`](../config/site.config.ts) usa Sanity por defecto. `PUBLICATIONS_DATA_SOURCE=local` activa las fichas de muestra para desarrollo.
 
 ## Modelo editorial
 
@@ -19,6 +19,7 @@ Crear un documento `publication` por edición de revista o butlletí y por cada 
 | `title` | Títol | `string` | Sí | Título de la ficha. |
 | `slug` | Identificador web | `slug` | Sí | Se genera a partir del título, es único en el catálogo y se mantiene estable tras publicar. `cataleg` queda reservado para la ruta del catálogo. |
 | `type` | Tipus de publicació | `string` con lista cerrada | Sí | `magazine`, `bulletin`, `book`, `video` o `music`, con las etiquetas en catalán de la tabla de tipos. |
+| `publishedAt` | Data d’alta al catàleg | `datetime` | Sí | Ordena las novedades. Se inicializa al crear la ficha y puede ajustarse antes de publicarla. |
 | `intro` | Introducció | `text` corto | No | Resumen para la tarjeta del catálogo. |
 | `description` | Descripció | `text` multilínea | No | Reseña o contexto ampliado en la ficha. |
 | `year` | Any | `number` entero | Solo en **Revista** | Año de la edición o de la obra. Si se desconoce en un ejemplar histórico, se omite. |
@@ -54,8 +55,8 @@ En Studio, mostrar los campos según el tipo y validar el PDF o el enlace exigid
 ## Implementación por fases
 
 1. **Contrato y experiencia con datos de prueba.** Crear el dominio y el servicio de publicaciones con el selector existente `dataSource.publicacions.publications`. Probar los cinco tipos con datos locales, incluidos un butlletí sin año y un libro sin imagen ni enlace. Sustituir los bloques provisionales por la portada, el catálogo y las fichas. Reutilizar `PrimaryPageHero`, `PageContainer`, las primitivas de tarjeta y `normalizeSearch` donde encajen.
-2. **Sanity y comprobación en `preview`.** Registrar el esquema y la sección de Studio, con un selector para la publicación destacada. Añadir consultas para portada, catálogo y detalle, tipos generados y un adaptador al mismo contrato de dominio. Consultar desde el servidor con la perspectiva `published` de Sanity, como Agenda. Enviar al filtro y al buscador solo los datos que necesitan las tarjetas. Mantener `asset`, `crop`, `hotspot` y `alt` de las imágenes mediante `DomainImage`, `getImageProps` y `OptimizedImage`.
-3. **Carga editorial y activación.** Inventariar las ediciones de la revista y los aproximadamente 20 butlletins antes de cargar el archivo. Registrar por ejemplar el PDF de origen, el título, el número y el año si se conocen, y la portada si está disponible. Hacer una primera carga como borradores en `preview`, contrastar cada ficha con su PDF y revisar las primeras recomendaciones. Activar la fuente Sanity cuando el contenido de lanzamiento esté validado y publicado en el dataset del despliegue. Si la salida falla, volver al despliegue anterior y conservar los documentos cargados.
+2. **Sanity y prueba editorial en `preview`.** Registrar el esquema y la sección de Studio, con un selector para la publicación destacada. Añadir consultas para portada, catálogo y detalle, tipos generados y un adaptador al mismo contrato de dominio. Consultar desde el servidor con la perspectiva `published` de Sanity, como Agenda. Enviar al filtro y al buscador solo los datos que necesitan las tarjetas. Mantener `asset`, `crop`, `hotspot` y `alt` de las imágenes mediante `DomainImage`, `getImageProps` y `OptimizedImage`. Usar durante unos días las fichas que el equipo editorial ya haya publicado en `preview` para validar la experiencia antes del paso a producción.
+3. **Archivo y lanzamiento.** Inventariar las ediciones de la revista y los aproximadamente 20 butlletins antes de cargar el archivo. Registrar por ejemplar el PDF de origen, el título, el número y el año si se conocen, y la portada si está disponible. Contrastar cada ficha con su PDF y revisar las recomendaciones. Pasar a producción tras la validación del equipo editorial. Si la salida falla, volver al despliegue anterior y conservar los documentos cargados.
 
 ## Verificación antes del lanzamiento
 

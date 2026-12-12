@@ -12,4 +12,5 @@ export interface DomainImage {
   sanity?: DomainImageSanitySource | null;
   url?: string;
   alt: string;
+  dimensions?: { width: number; height: number };
 }

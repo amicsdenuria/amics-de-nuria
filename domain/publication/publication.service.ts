@@ -1,5 +1,12 @@
+import { cache } from 'react';
 import { dataSource } from '@/config/site.config';
 import { localFeaturedPublicationSlug, localPublications } from '@/content/publicacions/data/publications';
+import {
+  getSanityFeaturedPublication,
+  getSanityPublicationBySlug,
+  getSanityPublications,
+} from '@/sanity/lib/publicacions/publications';
+import { publicationFromSanity } from './publication.sanity-adapter';
 import type { DomainPublication } from './publication.types';
 
 export const isLocalPublicationSource = dataSource.publicacions.publications === 'local';
@@ -7,16 +14,17 @@ export const isLocalPublicationSource = dataSource.publicacions.publications ===
 export async function getPublications(): Promise<readonly DomainPublication[]> {
   if (isLocalPublicationSource) return localPublications;
 
-  throw new Error('The Sanity source for publications has not been configured.');
+  const publications = await getSanityPublications();
+  return publications.map(publicationFromSanity).filter((publication) => publication !== null);
 }
 
-export async function getPublicationBySlug(slug: string): Promise<DomainPublication | null> {
-  const publications = await getPublications();
-  return publications.find((publication) => publication.slug === slug) ?? null;
-}
+export const getPublicationBySlug = cache(async (slug: string): Promise<DomainPublication | null> => {
+  if (isLocalPublicationSource) return localPublications.find((publication) => publication.slug === slug) ?? null;
+  return publicationFromSanity(await getSanityPublicationBySlug(slug));
+});
 
 export async function getFeaturedPublication(): Promise<DomainPublication | null> {
   if (isLocalPublicationSource) return getPublicationBySlug(localFeaturedPublicationSlug);
 
-  throw new Error('The Sanity source for the featured publication has not been configured.');
+  return publicationFromSanity(await getSanityFeaturedPublication());
 }

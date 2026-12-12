@@ -1,9 +1,10 @@
 import type { StructureResolver } from 'sanity/structure';
-import { CalendarIcon, CogIcon, HeartIcon, StarIcon, UsersIcon } from '@sanity/icons';
+import { BookIcon, CalendarIcon, CogIcon, HeartIcon, StarIcon, UsersIcon } from '@sanity/icons';
 import { FootprintsIcon, MapIcon, MapPinIcon, RouteIcon } from 'lucide-react';
 import { stagesStructure } from './stagesStructure';
 import { AGENDA_SINGLETON_IDS } from '../agenda.constants';
 import { CURRENT_ROUTE_ID } from '../current-route.constants.mjs';
+import { PUBLICATION_SINGLETON_IDS } from '../publicacions.constants';
 
 // https://www.sanity.io/docs/structure-builder-cheat-sheet
 export const structure: StructureResolver = (S, ctx) => {
@@ -60,6 +61,8 @@ export const structure: StructureResolver = (S, ctx) => {
         ]),
       ),
 
+      S.documentTypeListItem('publication').title('Publicacions').icon(BookIcon),
+
       S.divider(),
 
       S.listItem().title('Destacats').icon(StarIcon).child(
@@ -67,6 +70,7 @@ export const structure: StructureResolver = (S, ctx) => {
           singletonItem('currentRoute', "Ruta d'Enguany", CURRENT_ROUTE_ID).icon(RouteIcon),
           singletonItem('currentSpiritActivity', 'Sortida amb l’Esperit actual', AGENDA_SINGLETON_IDS.currentSpiritActivity).icon(HeartIcon),
           singletonItem('featuredActivity', 'Activitat destacada', AGENDA_SINGLETON_IDS.featuredActivity).icon(StarIcon),
+          singletonItem('featuredPublication', 'Publicació destacada', PUBLICATION_SINGLETON_IDS.featuredPublication).icon(StarIcon),
         ]),
       ),
 
